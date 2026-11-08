@@ -6,7 +6,7 @@ Wiring (see keypad-display-wiring.md):
   Keypad:   R1 = GPIO6,  R2 = GPIO20, R3 = GPIO16, R4 = GPIO19
             C1 = GPIO13, C2 = GPIO5,  C3 = GPIO26
   LED:      GPIO21 (optional, through a 330 ohm resistor)
-  Power:    GPIO3 + GND button, handled by the OS (dtoverlay=gpio-shutdown),
+  Power:    GPIO3 + GND button, read by FieldStation42's cable_box.py,
             not by this script. Don't use GPIO3 here.
 
 On the Pi, board.D<n> means GPIO<n>.

@@ -53,6 +53,8 @@ In this step, you'll connect all the wires. Your setup should look like the pict
 
 ![A cable box on a table with wired connecting components](docs/wired-box.png?wired-box.pngraw=true)
 
+The wiring below is the original Raspberry Pi 5 build. For a Raspberry Pi 4 build with a power button and status LED, follow the [Raspberry Pi 4 wiring guide](docs/pi4_readme.md) instead.
+
 #### TM1637 LED Display Board
 
 The following table shows the connections betwen the Rasberry Pi 5 and the TM1637 LED Display Board.
@@ -132,6 +134,16 @@ Run the following:
 sudo apt remove python3-rpi.gpio
 pip3 install rpi-lgpio
 ```
+### Pin Configuration
+
+The cable box script uses the Raspberry Pi 5 wiring above by default, so that build needs no extra setup. A build wired differently needs a `runtime/cable_box.json` file in the FieldStation42 folder that lists its pins. The power button and status LED only work when that file turns them on. For the Raspberry Pi 4 build, copy the provided file:
+
+```
+cp fs42/pi/cb2_override.json runtime/cable_box.json
+```
+
+See `fs42/pi/README_cable_box.md` in FieldStation42 for the file format.
+
 ### Starting the Script on Startup
 
 For ideas about how to use this at startup, see [this wiki page](https://github.com/shane-mason/FieldStation42/wiki/Autostart-on-Rasberry-Pi).

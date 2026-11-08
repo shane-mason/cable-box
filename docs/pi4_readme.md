@@ -13,7 +13,7 @@ This guide shows how to connect a **3×4 matrix keypad** (phone-style, 12 button
 | TM1637 4-digit display module | Small board with 4 pins labeled CLK, DIO, VCC, GND |
 | Momentary push button | The kind that only connects while held down. It needs two legs or wire leads that a jumper can attach to |
 | 13 female-to-female jumper wires | 7 for the keypad, 4 for the display, 2 for the button |
-| *(Optional)* 1 LED, 1 × 330 Ω resistor, 2 extra jumpers | Status light that blinks on each key press |
+| *(Optional)* 1 LED, 1 × 330 Ω resistor, 2 extra jumpers | Status light that blinks on each key press and stays lit while the power button is held |
 
 ---
 
@@ -126,7 +126,7 @@ The first five wires go down the inner column in order. The last two go in the o
 
 ## Step 3 — Connect the power button
 
-The button lets you shut the Pi down safely and start it again without unplugging it.
+The button starts the Pi after it has been shut down, and FieldStation42's cable box script reads it for other actions (see Step 6).
 
 | Button leg | Connect to | Header location |
 |---|---|---|
@@ -143,7 +143,7 @@ If your button has four legs (a common square "tactile" button), the legs are co
 
 ## Step 4 (optional) — Connect the status LED
 
-The LED lights briefly each time a key is pressed.
+The LED lights briefly each time a key is pressed, and stays lit for as long as the power button is held down.
 
 An LED has two legs. The **longer leg is positive (+)** and the shorter leg is negative (−). An LED must always have a resistor in line with it, or it can burn out and damage the Pi.
 
@@ -174,37 +174,26 @@ Once everything checks out, plug in the Pi.
 
 ---
 
-## Step 6 — Turn on the power button
+## Step 6 — Tell FieldStation42 about this wiring
 
-The button needs one line added to a settings file before it works. Do this once, on the Pi itself.
+The cable box script (`fs42/pi/cable_box.py` in FieldStation42) uses the original Pi 5 wiring unless you tell it otherwise. It doesn't use the power button or LED unless you turn them on. FieldStation42 ships a settings file for exactly this wiring. From the FieldStation42 folder on the Pi, copy it into place:
 
-1. Open a terminal on the Pi.
-2. Open the settings file in an editor:
+```bash
+cp fs42/pi/cb2_override.json runtime/cable_box.json
+```
 
-   ```bash
-   sudo nano /boot/firmware/config.txt
-   ```
+That file sets the keypad, display, power button (GPIO3) and LED (GPIO21) pins. Restart the cable box script after copying it.
 
-   (On older versions of Raspberry Pi OS, the file is `/boot/config.txt` instead.)
-3. Use the arrow keys to go to the very bottom of the file and add this line:
-
-   ```
-   dtoverlay=gpio-shutdown
-   ```
-
-4. Save and exit: press **Ctrl+O**, then **Enter**, then **Ctrl+X**.
-5. Restart the Pi:
-
-   ```bash
-   sudo reboot
-   ```
+> **Don't** add `dtoverlay=gpio-shutdown` to `/boot/firmware/config.txt`. The cable box script needs GPIO3 for itself. If you added that line earlier, remove it and restart the Pi. I2C must also be turned off, because it uses GPIO3 too. It's off by default; check that `config.txt` doesn't have `dtparam=i2c_arm=on`.
 
 ### Using the button
 
-- **To shut down:** press the button once. Wait until the green activity light on the Pi stops flashing before unplugging it.
-- **To start up again:** press the button once more while the Pi is still plugged in.
+- **To start up:** press the button once while the Pi is shut down but still plugged in. This is built into the Pi and works even before FieldStation42 starts.
+- **To show the temperature:** press the button 4 times quickly (less than a second between presses). The display shows the CPU temperature.
+- **Holding the button:** a press held longer than a second isn't counted as a press. The LED stays lit while you hold it. Holding for 5 seconds is reserved for powering off, but FieldStation42 doesn't act on it yet.
+- **To shut down:** dial channel **98** on the keypad.
 
-The button only works while the Pi has power. If you unplug it, you'll need to plug it back in to start it.
+The button only starts the Pi while the Pi has power. If you unplug it, you'll need to plug it back in to start it.
 
 ---
 
@@ -216,10 +205,11 @@ The button only works while the Pi has power. If you unplug it, you'll need to p
 | Display shows garbage | CLK and DIO swapped. Swap the wires in rows 11 and 12. |
 | Pressing keys gives the wrong numbers | The keypad ribbon is connected in reverse order. Re-check which end is wire 1. |
 | Some keys never respond | One keypad wire is loose or in the wrong position. Re-check the keypad table. |
-| Power button does nothing | The `dtoverlay=gpio-shutdown` line is missing or the Pi wasn't restarted after adding it. Also check both button wires are in row 3. |
-| Pi shuts down by itself right after starting | The button is using two legs that are always connected. Move one wire to the leg on the opposite corner. |
-| Button shuts down but won't start the Pi | Make sure the Pi is still plugged in. If it is, the Pi's bootloader may have been set to cut power on shutdown; ask whoever set up the Pi. |
-| LED never lights | LED is backwards (swap its legs) or the resistor is missing a connection. |
+| Power button does nothing | `runtime/cable_box.json` is missing or has no `power_button` section (see Step 6), or the cable box script isn't running. Also check both button wires are in row 3. |
+| Cable box script stops at startup with `xGpioHandleRequest: Invalid argument` | Something else is using GPIO3. Remove `dtoverlay=gpio-shutdown` and `dtparam=i2c_arm=on` from `config.txt` and restart the Pi. |
+| LED stays lit and the button acts as if it's always held | The button is using two legs that are always connected. Move one wire to the leg on the opposite corner. |
+| Button won't start the Pi | Make sure the Pi is still plugged in. If it is, the Pi's bootloader may have been set to cut power on shutdown; ask whoever set up the Pi. |
+| LED never lights | LED is backwards (swap its legs), the resistor is missing a connection, or `runtime/cable_box.json` has no `led` section. |
 | Pi won't boot or resets | A wire may be touching a 5V or GND pin it shouldn't. Unplug immediately and check every connection. |
 
 ---
