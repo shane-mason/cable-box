@@ -8,6 +8,8 @@ Wiring (see keypad-display-wiring.md):
   LED:      GPIO21 (optional, through a 330 ohm resistor)
   Power:    GPIO3 + GND button, read by FieldStation42's cable_box.py,
             not by this script. Don't use GPIO3 here.
+  Fans:     control wire on GPIO14, switched by the gpio-fan overlay in
+            config.txt, not by this script. Don't use GPIO14 here.
 
 On the Pi, board.D<n> means GPIO<n>.
 """
