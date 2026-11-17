@@ -53,7 +53,7 @@ In this step, you'll connect all the wires. Your setup should look like the pict
 
 ![A cable box on a table with wired connecting components](docs/wired-box.png?wired-box.pngraw=true)
 
-The wiring below is the original Raspberry Pi 5 build. For a Raspberry Pi 4 build with a power button and status LED, follow the [Raspberry Pi 4 wiring guide](docs/pi4_readme.md) instead.
+The wiring below is the original Raspberry Pi 5 build. For a build with a power button and status LED, follow the [Raspberry Pi 4 wiring guide](docs/pi4_readme.md) instead. It also works on a Raspberry Pi 5; see its "Using a Raspberry Pi 5" section.
 
 #### TM1637 LED Display Board
 

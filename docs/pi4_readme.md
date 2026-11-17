@@ -2,6 +2,8 @@
 
 This guide shows how to connect a **3×4 matrix keypad** (phone-style, 12 buttons), a **TM1637 4-digit 7-segment display**, a **power button** and, optionally, **two cooling fans** to a Raspberry Pi 4 using individual jumper wires. No prior experience is needed.
 
+The same wiring also works on a **Raspberry Pi 5**, with one difference in how the Pi is started. See [Using a Raspberry Pi 5](#using-a-raspberry-pi-5).
+
 ---
 
 ## What you need
@@ -142,7 +144,7 @@ The button starts the Pi after it has been shut down, and FieldStation42's cable
 
 A momentary button has no polarity, so it doesn't matter which leg goes where. Both wires sit side by side in row 3.
 
-> **Why GPIO3?** It's the only pin that can wake a Pi 4 after it has been shut down, so the button must use it.
+> **Why GPIO3?** It's the only pin that can wake a Pi 4 after it has been shut down, so the button must use it. (On a Pi 5 it can't start the Pi; see [Using a Raspberry Pi 5](#using-a-raspberry-pi-5).)
 
 If your button has four legs (a common square "tactile" button), the legs are connected in pairs. Use two legs on **opposite corners** of the button to be sure you get the switch and not a pair that's always connected.
 
@@ -228,7 +230,7 @@ That file sets the keypad, display, power button (GPIO3) and LED (GPIO21) pins. 
 
 ### Using the button
 
-- **To start up:** press the button once while the Pi is shut down but still plugged in. This is built into the Pi and works even before FieldStation42 starts.
+- **To start up (Pi 4 only):** press the button once while the Pi is shut down but still plugged in. This is built into the Pi and works even before FieldStation42 starts.
 - **Quick presses:** press the button several times quickly (less than a second between presses). The display counts your presses (`P  1`, `P  2`, ...), and a second after the last one:
   - **2 presses** starts FieldStation42 if it's stopped
   - **3 presses** restarts FieldStation42
@@ -237,6 +239,25 @@ That file sets the keypad, display, power button (GPIO3) and LED (GPIO21) pins. 
 - **To shut down:** hold the button. After a second the display counts down `OFF4` … `OFF1`, and at 5 seconds it shows `OFF` and the Pi powers off. Let go before then to cancel. Wait until the green activity light on the Pi stops flashing before unplugging it. You can also dial channel **98** on the keypad.
 
 The button only starts the Pi while the Pi has power. If you unplug it, you'll need to plug it back in to start it.
+
+---
+
+## Using a Raspberry Pi 5
+
+The Pi 5 has the same 40-pin header as the Pi 4, with the same pin numbers in the same places. Follow Steps 1–4 and 6–7 exactly as written, using the same `cb2_override.json` file. Everything the cable box script does with the button works the same, including the quick presses and holding the button to shut down.
+
+### What's different
+
+- **The button can't start a Pi 5.** On a Pi 4, pressing the GPIO3 button wakes the Pi after it has shut down. The Pi 5 doesn't support this, so once it's off, the GPIO3 button does nothing. To start a Pi 5:
+  - Use the Pi 5's **built-in power button** on the board, or
+  - Add a **second button** soldered to the Pi 5's power-button pads, marked **J2** on the board. It works like the built-in button: press it to start the Pi; press it while the Pi is running to shut down; hold it to force the power off.
+
+  Keep the GPIO3 button as it is for the FieldStation42 controls. **Don't wire one button to both GPIO3 and J2.** Every press would also count as a press of the Pi's own power button, so pressing it several times to restart FieldStation42 could shut the Pi down instead.
+- **Skip the fans (Step 5).** Use the official Raspberry Pi 5 **Active Cooler**, which plugs into the Pi 5's own fan connector and controls its speed automatically. Don't add the `gpio-fan` line to `config.txt`.
+
+### Coming from the original Pi 5 wiring
+
+The wiring in the main README powers the display from **5V**. This guide powers it from **3.3V** (Step 1), which is safer: a display running on 5V can push 5V into the Pi's signal pins. If you're rewiring an existing Pi 5 box to this guide, move the display's VCC wire to 3.3V.
 
 ---
 
@@ -251,7 +272,7 @@ The button only starts the Pi while the Pi has power. If you unplug it, you'll n
 | Power button does nothing | `runtime/cable_box.json` is missing or has no `power_button` section (see Step 7), or the cable box script isn't running. Also check both button wires are in row 3. |
 | Cable box script stops at startup with `xGpioHandleRequest: Invalid argument` | Something else is using GPIO3. Remove `dtoverlay=gpio-shutdown` and `dtparam=i2c_arm=on` from `config.txt` and restart the Pi. |
 | LED stays lit and the button acts as if it's always held | The button is using two legs that are always connected. Move one wire to the leg on the opposite corner. |
-| Button won't start the Pi | Make sure the Pi is still plugged in. If it is, the Pi's bootloader may have been set to cut power on shutdown; ask whoever set up the Pi. |
+| Button won't start the Pi | On a Pi 5 this is expected; see [Using a Raspberry Pi 5](#using-a-raspberry-pi-5). On a Pi 4, make sure it's still plugged in. If it is, the Pi's bootloader may have been set to cut power on shutdown; ask whoever set up the Pi. |
 | LED never lights | LED is backwards (swap its legs), the resistor is missing a connection, or `runtime/cable_box.json` has no `led` section. |
 | Fans never spin | A red or black wire is loose, the `dtoverlay=gpio-fan` line is missing from `config.txt`, or the Pi simply isn't 60 °C yet. Check the temperature with `vcgencmd measure_temp`. To test, set `temp=40000` for a moment and restart. |
 | Fans run all the time | The blue wire isn't connected to GPIO14, or something else is using GPIO14. Remove `enable_uart=1` from `config.txt` and turn off the serial console in `raspi-config`, then restart. |
