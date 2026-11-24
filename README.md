@@ -57,7 +57,7 @@ The wiring below is the original Raspberry Pi 5 build. For a build with a power 
 
 #### TM1637 LED Display Board
 
-The following table shows the connections betwen the Rasberry Pi 5 and the TM1637 LED Display Board.
+The following table shows the connections between the Rasberry Pi 5 and the TM1637 LED Display Board.
 
 | Raspberry PI  |LED Display    |
 | ------------- | ------------- |
